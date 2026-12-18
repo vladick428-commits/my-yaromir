@@ -1,0 +1,236 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Яромир — твой спутник</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #171522;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    background: #211d32;
+    padding: 22px;
+    text-align: center;
+    border-bottom: 1px solid #49405e;
+}
+
+header h1 {
+    margin: 0;
+    color: #c5a5ff;
+}
+
+main {
+    max-width: 650px;
+    margin: 25px auto;
+    padding: 15px;
+}
+
+.character {
+    text-align: center;
+    padding: 25px;
+}
+
+.avatar {
+    font-size: 85px;
+}
+
+.character h2 {
+    color: #d3baff;
+}
+
+.status {
+    color: #77df9b;
+}
+
+.chat {
+    background: #252136;
+    border: 1px solid #49405e;
+    border-radius: 18px;
+    padding: 15px;
+}
+
+.messages {
+    height: 350px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 8px;
+}
+
+.message {
+    padding: 12px 15px;
+    border-radius: 14px;
+    max-width: 85%;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.yaromir {
+    background: #403458;
+    align-self: flex-start;
+}
+
+.player {
+    background: #6650a4;
+    align-self: flex-end;
+}
+
+form {
+    display: flex;
+    gap: 8px;
+    margin-top: 15px;
+}
+
+input {
+    flex: 1;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid #63547e;
+    border-radius: 12px;
+    background: #171522;
+    color: white;
+    font-size: 16px;
+}
+
+button {
+    background: #9870df;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 17px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: .5;
+}
+
+footer {
+    text-align: center;
+    color: #9189a5;
+    padding: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>💜 Яромир</h1>
+    <p>Твой виртуальный спутник</p>
+</header>
+
+<main>
+
+    <section class="character">
+        <div class="avatar">🧑🏻</div>
+        <h2>Привет, господин!</h2>
+        <p class="status">● Яромир готов общаться</p>
+    </section>
+
+    <section class="chat">
+        <div class="messages" id="messages">
+            <div class="message yaromir">
+                Привет, господин! ❤️
+                Я очень рад тебя видеть.
+                О чём поговорим?
+            </div>
+        </div>
+
+        <form id="chatForm">
+            <input
+                id="userInput"
+                type="text"
+                placeholder="Напиши Яромиру..."
+                autocomplete="off"
+                required
+            >
+            <button id="sendButton" type="submit">
+                ➤
+            </button>
+        </form>
+    </section>
+
+</main>
+
+<footer>
+    Яромир всегда рад поговорить с тобой 💜
+</footer>
+
+<script>
+const form = document.getElementById("chatForm");
+const input = document.getElementById("userInput");
+const messages = document.getElementById("messages");
+const sendButton = document.getElementById("sendButton");
+
+function addMessage(text, type) {
+    const div = document.createElement("div");
+    div.className = "message " + type;
+    div.textContent = text;
+    messages.appendChild(div);
+    messages.scrollTop = messages.scrollHeight;
+    return div;
+}
+
+form.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const message = input.value.trim();
+
+    if (!message) return;
+
+    addMessage(message, "player");
+    input.value = "";
+    sendButton.disabled = true;
+
+    const loading = addMessage("Яромир печатает...", "yaromir");
+
+    try {
+        const response = await fetch(
+            "/.netlify/functions/chat",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    message: message
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Ошибка сервера");
+        }
+
+        loading.textContent =
+            data.reply || data.answer || data.message ||
+            "Я получил ответ, но не смог его прочитать.";
+
+    } catch (error) {
+        loading.textContent =
+            "Господин, произошла ошибка: " + error.message;
+    }
+
+    sendButton.disabled = false;
+    input.focus();
+});
+</script>
+
+</body>
+</html>
