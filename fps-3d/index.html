@@ -88,7 +88,7 @@ const body=new THREE.Mesh(new THREE.BoxGeometry(.16,.16,.58),gunMat);body.positi
 const barrel=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.42,8),gunMat);barrel.rotation.x=Math.PI/2;barrel.position.set(0,.025,-.48);gun.add(barrel);
 const grip=new THREE.Mesh(new THREE.BoxGeometry(.105,.23,.14),mats.dark);grip.position.set(0,-.16,-.02);grip.rotation.x=-.2;gun.add(grip);
 const sight=new THREE.Mesh(new THREE.BoxGeometry(.07,.05,.12),mats.trim);sight.position.set(0,.105,-.18);gun.add(sight);
-camera.add(scene); // camera is also a scene child for first-person rendering
+scene.add(camera); // attach the first-person camera to the world
 
 const player={x:0,z:24,yaw:Math.PI,pitch:0,hp:100,ammo:30,reserve:120,kills:0,alive:true};
 let running=false,seconds=120,last=performance.now(),fireHeld=false,fireCooldown=0,reloadTimer=0,damageFlash=0;
