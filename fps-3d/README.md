@@ -18,3 +18,6 @@ Open `index.html` from a static web server or GitHub Pages. An internet connecti
 
 ## Limitations
 This is an early single-player prototype, not a finished Standoff 2 clone and not online multiplayer. Bot navigation and combat are intentionally lightweight. Test on the target Android device and iterate before calling it production-ready.
+
+## Hosting
+The project is connected to Vercel. Preview deployment is generated from the `fps-3d-prototype` branch.
